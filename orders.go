@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/exaring/otelpgx"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.opentelemetry.io/otel/codes"
 )
@@ -34,7 +35,14 @@ func db(ctx context.Context) (*pgxpool.Pool, error) {
 	if url == "" {
 		return nil, fmt.Errorf("no DATABASE_URL")
 	}
-	p, err := pgxpool.New(context.Background(), url)
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, err
+	}
+	// Every query is a client span (db.system postgresql), so HVO's app
+	// map shows the database and how the API uses it.
+	cfg.ConnConfig.Tracer = otelpgx.NewTracer()
+	p, err := pgxpool.NewWithConfig(context.Background(), cfg)
 	if err != nil {
 		return nil, err
 	}

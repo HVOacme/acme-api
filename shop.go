@@ -28,6 +28,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
+	"github.com/redis/go-redis/extra/redisotel/v9"
 	"github.com/redis/go-redis/v9"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -146,6 +147,8 @@ func cacheClient() *redis.Client {
 		if raw := os.Getenv("REDIS_URL"); raw != "" {
 			if opt, err := redis.ParseURL(raw); err == nil {
 				rdb = redis.NewClient(opt)
+				// Cache calls are client spans too (db.system redis).
+				_ = redisotel.InstrumentTracing(rdb)
 			}
 		}
 	})
