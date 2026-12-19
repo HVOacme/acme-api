@@ -40,3 +40,8 @@ needs:
   # Order events (ORDERS stream) and the loyalty consumer: the app's own
   # account on HVO's shared NATS (NATS_URL, NATS_USER_JWT, NATS_USER_SEED).
   queue: {}
+
+# A tag (prod-YYYYMMDD-HHMM) and release page in this repository for each
+# production release; deployments show in GitHub too (on by default).
+git:
+  releases: true
